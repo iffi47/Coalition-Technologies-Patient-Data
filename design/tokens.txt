@@ -1,0 +1,74 @@
+HealthCare Dashboard | Phase 1 design inventory
+
+Source
+  Adobe XD project "2026 FED API Skills Test", one Web artboard.
+  https://xd.adobe.com/view/3f9ab587-7536-4db8-a7dd-64d474e10867-6ac9/?hints=off
+  healthcare-dashboard.png is Adobe’s 800 × 598 preview of the entire screen.
+  The share lists this preview and a vector graphics tree for the artboard.
+  Its asset-export list is empty. It lists no full-resolution PNG.
+  Native coordinates below come from xd/graphicContent.agc. This file includes
+  the logo, illustrations and icon paths. Its embedded images are saved in
+  xd/resources with their original resource IDs and a .webp extension.
+  xd/globalResources.json contains Adobe’s color and character-style records.
+
+Desktop layout (pixels, measured at the 1600 × 1195 artboard)
+  Region                  x       y       width   height
+  Header                  18      18      1564      72
+  Patient list            18     122       367    1054
+  Diagnosis history      417     122       766     673
+  Blood pressure panel   437     215       726     298
+  Vital cards            437     533       228     242  (x = 437, 686, 935)
+  Diagnostic list        417     827       766     349
+  Patient profile       1216     108       367     740
+  Lab results           1215     880       367     296
+
+  The artboard has a 700 px prototype viewport and scrolls vertically.
+  The XD grid settings specify 12 columns, 32 px gutters, 18 px side margins
+  and an 8 px square grid. Section padding is 20 px. Chart and vital-card
+  padding is 16 px. The vitals have 21 px horizontal gaps. Vertical gaps
+  between the main cards are 32 px in the center and right columns.
+  Patient rows are 80 px high. Avatar diameters are 48 px in the patient
+  list, 44 px for the clinician and 200 px in the patient profile.
+  Vital illustrations are 96 px across. Profile info icons are 42 px across.
+  The chart uses a 2 px line, points of radius 7 px and 1 px grid lines.
+
+Radii and shadows (pixels)
+  Card 16, chart and vital cards 12, scrollbar 3, table heading 24.
+  The header uses a 70 px radius. Active nav and profile buttons use 41 px.
+  Shadows in the layer data use RGB(200 204 212). The cast layer has x 0,
+  y 2, blur 2 and alpha 0.0784. The core layer has x 0, y 1, blur 1 and
+  alpha 0.102. Adobe represents these as separate layers.
+
+Typography
+  Manrope, normal style, zero tracking. Pairs below are size / line height
+  in pixels, from the artboard character styles.
+  Regular     400    12/17   13/18   14/19
+  Medium      500    14/19   16/22
+  Bold        700    14/19   18/24   22/30
+  ExtraBold   800    24/33   30/41
+  Card titles use 24/33 ExtraBold, inner titles use 18/24 Bold, and body
+  text uses 14/19 Regular or Bold. Vital readings use 30/41 ExtraBold.
+  In CSS, weight 800 is unitless. Preserve the visible title casing in text.
+
+Named palette (supplied CSS, confirmed in Adobe’s asset list)
+  ActiveState_bg_1          #01F0D0     ActiveState_bg_2        #D8FCF7
+  Heading / body            #072635     Secondary text         #707070
+  White                     #FFFFFF     Black                  #000000
+  Purple                    #705AAA     Chart grid             #CBC8D4
+  Green                     #0BD984     Orange                 #FF6200
+  Gray                      #878787     Divider                #EDEDED
+  Near-white                #F6F6F6
+  Blue swatches             #0C3D5D   #084C77   #055A92   #006AAC   #007BC7
+
+Additional colors used in the artboard
+  Page / table heading      #F6F7F8     Scrollbar track        #E3E4E6
+  Blood pressure panel      #F4F0FE     Shadow base            #C8CCD4
+  Systolic line / point     #C26EB4     #E66FD2
+  Diastolic line / point    #7E6CAB     #8C6FE6
+  Respiratory card          #E0F3FA     Respiratory icon       #74CEF5
+  Temperature card          #FFE6E9     Heart card             #FFE6F1
+  Heart / thermometer icon  #F05B66     Logo accent            #6DC2EE
+
+Responsive behavior
+  Adobe published only the desktop composition. Breakpoints, mobile order
+  and a z-index scale require implementation decisions in a later phase.
