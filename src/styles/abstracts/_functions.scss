@@ -1,0 +1,12 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'variables' as v;
+@function rem($pixels) {
+  @return math.div($pixels, 16) * 1rem;
+}
+@function space($pixels) {
+  @return rem($pixels);
+}
+@function color($name) {
+  @return map.get(v.$colors, $name);
+}

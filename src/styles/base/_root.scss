@@ -1,0 +1,22 @@
+@use '../abstracts/maps' as tokens;
+@use '../abstracts/variables' as v;
+@use '../abstracts/functions' as f;
+@use 'sass:list';
+:root {
+  --ds-font-family: #{v.$font-family};
+  --ds-spacing: 0.25rem;
+  @each $name, $value in tokens.$colors {
+    --ds-color-#{$name}: #{$value};
+  }
+  @each $name, $value in tokens.$radii {
+    --ds-radius-#{$name}: #{$value};
+  }
+  @each $name, $value in tokens.$breakpoints {
+    --ds-breakpoint-#{$name}: #{$value};
+  }
+  @each $name, $value in tokens.$typography {
+    --ds-size-#{$name}: #{f.rem(list.nth($value, 1))};
+    --ds-leading-#{$name}: #{f.rem(list.nth($value, 2))};
+    --ds-weight-#{$name}: #{list.nth($value, 3)};
+  }
+}

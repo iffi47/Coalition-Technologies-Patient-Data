@@ -1,0 +1,33 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'variables' as v;
+@use 'functions' as f;
+@mixin up($name) {
+  @media (min-width: map.get(v.$breakpoints, $name)) {
+    @content;
+  }
+}
+@mixin type($name) {
+  $style: map.get(v.$typography, $name);
+  font-size: f.rem(list.nth($style, 1));
+  line-height: f.rem(list.nth($style, 2));
+  font-weight: list.nth($style, 3);
+}
+@mixin flex($gap: 0) {
+  display: flex;
+  align-items: center;
+  gap: f.space($gap);
+}
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@mixin card-surface {
+  background: var(--ds-color-surface);
+  border-radius: var(--ds-radius-card);
+}
+@mixin focus-ring {
+  outline: f.rem(2) solid var(--ds-color-ink);
+  outline-offset: f.rem(3);
+}

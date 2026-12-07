@@ -1,4 +1,83 @@
 $font-family: 'Manrope Variable', sans-serif;
-
-// A temporary token for checking Sass injection before the design system is approved.
-$scaffold-inset: 1rem;
+$colors: (
+  ink: #072635,
+  muted: #707070,
+  page: #f6f7f8,
+  surface: #fff,
+  primary: #01f0d0,
+  selected: #d8fcf7,
+  divider: #ededed,
+  grid: #cbc8d4,
+  chart: #f4f0fe,
+  systolic: #c26eb4,
+  systolic-point: #e66fd2,
+  diastolic: #7e6cab,
+  diastolic-point: #8c6fe6,
+  respiratory: #e0f3fa,
+  temperature: #ffe6e9,
+  heart: #ffe6f1,
+  track: #e3e4e6,
+);
+$breakpoints: (
+  sm: 40rem,
+  md: 48rem,
+  lg: 64rem,
+  xl: 80rem,
+);
+$typography: (
+  tiny: (
+    12,
+    17,
+    400,
+  ),
+  small: (
+    13,
+    18,
+    400,
+  ),
+  body: (
+    14,
+    19,
+    400,
+  ),
+  strong: (
+    14,
+    19,
+    700,
+  ),
+  medium: (
+    14,
+    19,
+    500,
+  ),
+  label: (
+    16,
+    22,
+    500,
+  ),
+  inner: (
+    18,
+    24,
+    700,
+  ),
+  reading: (
+    22,
+    30,
+    700,
+  ),
+  heading: (
+    24,
+    33,
+    800,
+  ),
+  value: (
+    30,
+    41,
+    800,
+  ),
+);
+$radii: (
+  card: 1rem,
+  inner: 0.75rem,
+  pill: 999rem,
+);

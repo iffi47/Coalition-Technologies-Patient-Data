@@ -1,0 +1,31 @@
+@use '../abstracts' as ds;
+body {
+  font-family: var(--ds-font-family);
+  color: var(--ds-color-ink);
+  background: var(--ds-color-page);
+  @include ds.type(body);
+}
+:focus-visible {
+  @include ds.focus-ring;
+}
+button {
+  font: inherit;
+}
+button:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+.scroll-region {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-color-ink) var(--ds-color-track);
+}
+.scroll-region::-webkit-scrollbar {
+  width: ds.rem(6);
+}
+.scroll-region::-webkit-scrollbar-track {
+  background: var(--ds-color-track);
+  border-radius: ds.rem(3);
+}
+.scroll-region::-webkit-scrollbar-thumb {
+  background: var(--ds-color-ink);
+  border-radius: ds.rem(3);
+}

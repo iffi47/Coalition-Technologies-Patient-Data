@@ -1,1 +1,29 @@
 @import 'tailwindcss' source('../');
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+@theme inline {
+  --spacing: var(--ds-spacing);
+  --font-sans: var(--ds-font-family);
+  --color-ink: var(--ds-color-ink);
+  --color-muted: var(--ds-color-muted);
+  --color-page: var(--ds-color-page);
+  --color-surface: var(--ds-color-surface);
+  --color-primary: var(--ds-color-primary);
+  --color-selected: var(--ds-color-selected);
+  --color-divider: var(--ds-color-divider);
+  --radius-card: var(--ds-radius-card);
+  --radius-inner: var(--ds-radius-inner);
+  --radius-pill: var(--ds-radius-pill);
+  --text-body: var(--ds-size-body);
+  --text-body--line-height: var(--ds-leading-body);
+  --text-heading: var(--ds-size-heading);
+  --text-heading--line-height: var(--ds-leading-heading);
+}
