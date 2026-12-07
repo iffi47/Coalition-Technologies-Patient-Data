@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { mapSeries } from '@/utils/patientMappers'
 import BaseDialog from '@/components/base/BaseDialog.vue'
@@ -20,7 +20,8 @@ const store = usePatientStore()
 const {
   status,
   error,
-  jessica,
+  selectedPatient,
+  selectedPatientName,
   otherPatients,
   diagnosisHistory,
   vitals,
@@ -51,7 +52,14 @@ const chartSeries = computed(() =>
   mapSeries(diagnosisHistory.value, months.value),
 )
 const showPatientList = ref(true)
+const hoveredPatientName = ref(null)
 const dialog = ref(null)
+function onPatientHover(patient) {
+  hoveredPatientName.value = patient?.name || null
+}
+function onPatientClick(patient) {
+  store.selectPatient(patient.name)
+}
 function openDialog(kind, value = null) {
   dialog.value = { kind, value }
 }
@@ -67,12 +75,11 @@ const dialogTitle = computed(
 )
 function refreshPatients() {
   dialog.value = null
-  store.fetchPatients()
+  store.resetDemoPatients()
 }
 watch(activeView, () => {
   dialog.value = null
 })
-onMounted(() => store.fetchPatients())
 </script>
 
 <template>
@@ -103,17 +110,21 @@ onMounted(() => store.fetchPatients())
         <BaseButton
           interactive
           class="mt-6 rounded-pill bg-primary px-6 py-3 font-bold"
-          @click="store.fetchPatients()"
-          >Try again</BaseButton
+          @click="store.resetDemoPatients()"
+          >Reset demo data</BaseButton
         >
       </BaseCard>
-      <BaseCard v-else-if="!jessica" class="dashboard__status" role="status">
+      <BaseCard
+        v-else-if="!selectedPatient"
+        class="dashboard__status"
+        role="status"
+      >
         <h2 class="text-heading font-extrabold">Patient unavailable</h2>
-        <p class="mt-4">Jessica Taylor’s record could not be found.</p>
+        <p class="mt-4">No patient records are available.</p>
       </BaseCard>
       <div v-else-if="activeView === 'Overview'" class="mt-8">
         <PatientOverview
-          :patient="jessica"
+          :patient="selectedPatient"
           :vitals="vitals"
           :diagnoses="diagnosticList.length"
           :labs="labResults.length"
@@ -133,9 +144,12 @@ onMounted(() => store.fetchPatients())
         <AppSidebar
           v-if="showPatientList"
           :patients="otherPatients"
-          :selected-name="jessica.name"
+          :selected-name="selectedPatientName"
+          :hovered-name="hoveredPatientName"
           class="dashboard__patients"
           @inspect="openDialog('summary', $event)"
+          @select="onPatientClick"
+          @hover="onPatientHover"
         />
         <div class="dashboard__clinical flex min-w-0 flex-col gap-8">
           <DiagnosisHistory
@@ -147,7 +161,10 @@ onMounted(() => store.fetchPatients())
           <DiagnosticTable :items="diagnosticList" />
         </div>
         <div class="dashboard__profile flex min-w-0 flex-col gap-8">
-          <ProfileCard :patient="jessica" @details="openDialog('profile')" />
+          <ProfileCard
+            :patient="selectedPatient"
+            @details="openDialog('profile')"
+          />
           <LabResultList
             :results="labResults"
             @open="openDialog('lab', $event)"
@@ -170,33 +187,33 @@ onMounted(() => store.fetchPatients())
           :disabled="status === 'loading'"
           class="mt-6 rounded-pill bg-primary px-6 py-3 font-bold"
           @click="refreshPatients"
-          >Refresh patient data</BaseButton
+          >Reset demo patients</BaseButton
         >
       </template>
       <template v-else-if="dialog.kind === 'profile'">
         <dl class="dashboard__details">
           <dt>Name</dt>
-          <dd>{{ jessica.name }}</dd>
+          <dd>{{ selectedPatient.name }}</dd>
           <dt>Age</dt>
-          <dd>{{ jessica.age }}</dd>
+          <dd>{{ selectedPatient.age }}</dd>
           <dt>Gender</dt>
-          <dd>{{ jessica.gender }}</dd>
+          <dd>{{ selectedPatient.gender }}</dd>
           <dt>Date of birth</dt>
-          <dd>{{ jessica.dateOfBirth }}</dd>
+          <dd>{{ selectedPatient.dateOfBirth }}</dd>
           <dt>Phone</dt>
           <dd>
-            <a :href="'tel:' + jessica.phoneNumber">{{
-              jessica.phoneNumber
+            <a :href="'tel:' + selectedPatient.phoneNumber">{{
+              selectedPatient.phoneNumber
             }}</a>
           </dd>
           <dt>Emergency contact</dt>
           <dd>
-            <a :href="'tel:' + jessica.emergencyContact">{{
-              jessica.emergencyContact
+            <a :href="'tel:' + selectedPatient.emergencyContact">{{
+              selectedPatient.emergencyContact
             }}</a>
           </dd>
           <dt>Insurance</dt>
-          <dd>{{ jessica.insuranceType }}</dd>
+          <dd>{{ selectedPatient.insuranceType }}</dd>
           <dt>History entries</dt>
           <dd>{{ diagnosisHistory.length }}</dd>
         </dl>
@@ -206,17 +223,16 @@ onMounted(() => store.fetchPatients())
         <p class="mt-2">{{ dialog.value.gender }}, {{ dialog.value.age }}</p>
         <p class="mt-4 text-muted">
           {{
-            dialog.value.name === jessica.name
-              ? 'Jessica’s full record is displayed in the patient dashboard.'
-              : 'This dashboard provides detailed clinical information for Jessica Taylor.'
+            dialog.value.name === selectedPatient.name
+              ? 'This patient’s full record is displayed in the dashboard.'
+              : 'Select this patient in the sidebar to display their full record.'
           }}
         </p>
       </template>
       <template v-else-if="dialog.kind === 'lab'">
         <p class="font-bold">{{ dialog.value }}</p>
         <p class="mt-4 text-muted">
-          The patient record lists this test. Its report file and results are
-          unavailable from the connected API.
+          This demo record lists the test, but no report file is included.
         </p>
       </template>
     </BaseDialog>

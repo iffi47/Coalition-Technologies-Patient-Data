@@ -2,7 +2,7 @@
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import { jessicaPortrait } from '@/assets/artwork'
+import { portraits } from '@/assets/artwork'
 import InfoRow from './InfoRow.vue'
 defineProps({ patient: { type: Object, required: true } })
 defineEmits(['details'])
@@ -10,7 +10,7 @@ defineEmits(['details'])
 <template>
   <BaseCard class="profile" aria-labelledby="profile-name">
     <BaseAvatar
-      :src="jessicaPortrait"
+      :src="portraits[patient.name] || patient.profilePicture"
       :alt="patient.name"
       loading="eager"
       class="profile__avatar"

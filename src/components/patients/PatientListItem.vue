@@ -6,24 +6,36 @@ import BaseIcon from '@/components/base/BaseIcon.vue'
 defineProps({
   patient: { type: Object, required: true },
   selected: { type: Boolean, default: false },
+  hovered: { type: Boolean, default: false },
 })
-defineEmits(['inspect'])
+const emit = defineEmits(['inspect', 'select', 'hover'])
 </script>
 <template>
   <li
     class="patient-row flex items-center"
-    :class="{ 'patient-row--selected': selected }"
+    :class="{
+      'patient-row--selected': selected,
+      'patient-row--hovered': hovered,
+    }"
     :aria-current="selected ? true : undefined"
+    @mouseenter="emit('hover', patient)"
+    @mouseleave="emit('hover', null)"
   >
-    <BaseAvatar
-      :src="portraits[patient.name] || patient.profilePicture"
-      :alt="patient.name"
-      class="patient-row__avatar"
-    />
-    <div class="min-w-0 flex-1">
-      <p class="font-bold">{{ patient.name }}</p>
-      <p class="text-muted">{{ patient.gender }}, {{ patient.age }}</p>
-    </div>
+    <BaseButton
+      class="patient-row__select"
+      :aria-pressed="selected"
+      @click="emit('select', patient)"
+    >
+      <BaseAvatar
+        :src="portraits[patient.name] || patient.profilePicture"
+        :alt="patient.name"
+        class="patient-row__avatar"
+      />
+      <span class="min-w-0 flex-1 text-left">
+        <span class="block font-bold">{{ patient.name }}</span>
+        <span class="block text-muted">{{ patient.gender }}, {{ patient.age }}</span>
+      </span>
+    </BaseButton>
     <BaseButton
       :aria-label="'View summary for ' + patient.name"
       @click="$emit('inspect')"
@@ -36,8 +48,17 @@ defineEmits(['inspect'])
   min-height: ds.rem(80);
   gap: ds.space(12);
   padding: ds.space(16) ds.space(20);
-  &--selected {
+  &--selected,
+  &--hovered {
     background: var(--ds-color-selected);
+  }
+  &__select {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: ds.space(12);
+    text-align: left;
   }
   &__avatar {
     width: ds.rem(48);

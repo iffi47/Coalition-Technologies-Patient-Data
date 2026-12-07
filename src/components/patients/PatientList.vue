@@ -7,8 +7,9 @@ import PatientListItem from './PatientListItem.vue'
 const props = defineProps({
   patients: { type: Array, default: () => [] },
   selectedName: { type: String, default: 'Jessica Taylor' },
+  hoveredName: { type: String, default: null },
 })
-const emit = defineEmits(['inspect'])
+const emit = defineEmits(['inspect', 'select', 'hover'])
 const searchOpen = ref(false)
 const query = ref('')
 const searchInput = ref(null)
@@ -56,7 +57,10 @@ async function toggleSearch() {
         :key="patient.name"
         :patient="patient"
         :selected="patient.name === selectedName"
+        :hovered="patient.name === hoveredName"
         @inspect="emit('inspect', patient)"
+        @select="emit('select', patient)"
+        @hover="emit('hover', $event)"
       />
     </ul>
   </BaseCard>

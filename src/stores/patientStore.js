@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { fetchPatients as requestPatients } from '@/services/patientService'
+import { mockPatients } from '@/data/mockPatients'
 import {
   mapPatient,
   mapSeries,
@@ -8,44 +8,47 @@ import {
   readingDate,
 } from '@/utils/patientMappers'
 export const usePatientStore = defineStore('patient', () => {
-  const patients = ref([])
-  const status = ref('idle')
+  const patients = ref(mockPatients)
+  const status = ref('success')
   const error = ref('')
-  const rawJessica = computed(() =>
-    patients.value.find((p) => p.name === 'Jessica Taylor'),
+  const selectedPatientName = ref('Jessica Taylor')
+  const selectedRecord = computed(
+    () =>
+      patients.value.find(
+        (patient) => patient.name === selectedPatientName.value,
+      ) ?? patients.value[0],
   )
-  const jessica = computed(() => mapPatient(rawJessica.value))
+  const selectedPatient = computed(() => mapPatient(selectedRecord.value))
   const diagnosisHistory = computed(() =>
-    [...(rawJessica.value?.diagnosis_history ?? [])].sort(
+    [...(selectedRecord.value?.diagnosis_history ?? [])].sort(
       (a, b) => readingDate(b) - readingDate(a),
     ),
   )
   const latestDiagnosis = computed(() => diagnosisHistory.value[0] ?? null)
   const chartSeries = computed(() => mapSeries(diagnosisHistory.value))
   const vitals = computed(() => mapVitals(latestDiagnosis.value))
-  const diagnosticList = computed(() => rawJessica.value?.diagnostic_list ?? [])
-  const labResults = computed(() => rawJessica.value?.lab_results ?? [])
+  const diagnosticList = computed(
+    () => selectedRecord.value?.diagnostic_list ?? [],
+  )
+  const labResults = computed(() => selectedRecord.value?.lab_results ?? [])
   const otherPatients = computed(() => patients.value.map(mapPatient))
-  async function fetchPatients() {
-    if (status.value === 'loading') return
-    status.value = 'loading'
-    error.value = ''
-    try {
-      patients.value = await requestPatients()
-      status.value = 'success'
-    } catch (cause) {
-      error.value =
-        cause.name === 'TimeoutError'
-          ? 'The request timed out. Please try again.'
-          : cause.message
-      status.value = 'error'
+  function selectPatient(name) {
+    if (patients.value.some((patient) => patient.name === name)) {
+      selectedPatientName.value = name
     }
+  }
+  function resetDemoPatients() {
+    patients.value = mockPatients
+    selectedPatientName.value = 'Jessica Taylor'
+    status.value = 'success'
+    error.value = ''
   }
   return {
     patients,
     status,
     error,
-    jessica,
+    selectedPatient,
+    selectedPatientName,
     diagnosisHistory,
     latestDiagnosis,
     chartSeries,
@@ -53,6 +56,7 @@ export const usePatientStore = defineStore('patient', () => {
     diagnosticList,
     labResults,
     otherPatients,
-    fetchPatients,
+    selectPatient,
+    resetDemoPatients,
   }
 })
