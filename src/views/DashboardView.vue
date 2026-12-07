@@ -1,5 +1,10 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { mapSeries } from '@/utils/patientMappers'
+import BaseDialog from '@/components/base/BaseDialog.vue'
+import PatientOverview from '@/components/navigation/PatientOverview.vue'
+import WorkspaceSection from '@/components/navigation/WorkspaceSection.vue'
 import { storeToRefs } from 'pinia'
 import { usePatientStore } from '@/stores/patientStore'
 import AppHeader from '@/components/layout/AppHeader.vue'
@@ -17,19 +22,68 @@ const {
   error,
   jessica,
   otherPatients,
-  chartSeries,
+  diagnosisHistory,
   vitals,
   diagnosticList,
   labResults,
 } = storeToRefs(store)
+const route = useRoute()
+const sections = {
+  overview: 'Overview',
+  patients: 'Patients',
+  schedule: 'Schedule',
+  message: 'Message',
+  transactions: 'Transactions',
+}
+const activeView = computed(() => sections[route.query.view] || 'Patients')
+const unavailableDescription = computed(
+  () =>
+    ({
+      Schedule:
+        'Appointment data is unavailable from the connected patient API.',
+      Message: 'Messaging data is unavailable from the connected patient API.',
+      Transactions:
+        'Billing and transaction data is unavailable from the connected patient API.',
+    })[activeView.value] || '',
+)
+const months = ref(6)
+const chartSeries = computed(() =>
+  mapSeries(diagnosisHistory.value, months.value),
+)
+const showPatientList = ref(true)
+const dialog = ref(null)
+function openDialog(kind, value = null) {
+  dialog.value = { kind, value }
+}
+const dialogTitle = computed(
+  () =>
+    ({
+      settings: 'Display settings',
+      account: 'Account',
+      profile: 'Patient information',
+      summary: 'Patient summary',
+      lab: 'Lab result details',
+    })[dialog.value?.kind] || '',
+)
+function refreshPatients() {
+  dialog.value = null
+  store.fetchPatients()
+}
+watch(activeView, () => {
+  dialog.value = null
+})
 onMounted(() => store.fetchPatients())
 </script>
 
 <template>
   <div class="dashboard">
-    <AppHeader />
+    <AppHeader
+      :active-view="activeView"
+      @settings="openDialog('settings')"
+      @account="openDialog('account')"
+    />
     <main>
-      <h1 class="sr-only">Patient dashboard</h1>
+      <h1 class="sr-only">{{ activeView }}</h1>
       <BaseCard
         v-if="status === 'idle' || status === 'loading'"
         class="dashboard__status"
@@ -57,22 +111,115 @@ onMounted(() => store.fetchPatients())
         <h2 class="text-heading font-extrabold">Patient unavailable</h2>
         <p class="mt-4">Jessica Taylor’s record could not be found.</p>
       </BaseCard>
-      <div v-else class="dashboard__grid">
+      <div v-else-if="activeView === 'Overview'" class="mt-8">
+        <PatientOverview
+          :patient="jessica"
+          :vitals="vitals"
+          :diagnoses="diagnosticList.length"
+          :labs="labResults.length"
+        />
+      </div>
+      <div v-else-if="activeView !== 'Patients'" class="mt-8">
+        <WorkspaceSection
+          :title="activeView"
+          :description="unavailableDescription"
+        />
+      </div>
+      <div
+        v-else
+        class="dashboard__grid"
+        :class="{ 'dashboard__grid--focused': !showPatientList }"
+      >
         <AppSidebar
+          v-if="showPatientList"
           :patients="otherPatients"
           :selected-name="jessica.name"
           class="dashboard__patients"
+          @inspect="openDialog('summary', $event)"
         />
         <div class="dashboard__clinical flex min-w-0 flex-col gap-8">
-          <DiagnosisHistory :chart-series="chartSeries" :vitals="vitals" />
+          <DiagnosisHistory
+            :chart-series="chartSeries"
+            :vitals="vitals"
+            :months="months"
+            @range="months = $event"
+          />
           <DiagnosticTable :items="diagnosticList" />
         </div>
         <div class="dashboard__profile flex min-w-0 flex-col gap-8">
-          <ProfileCard :patient="jessica" />
-          <LabResultList :results="labResults" />
+          <ProfileCard :patient="jessica" @details="openDialog('profile')" />
+          <LabResultList
+            :results="labResults"
+            @open="openDialog('lab', $event)"
+          />
         </div>
       </div>
     </main>
+    <BaseDialog v-if="dialog" :title="dialogTitle" @close="dialog = null">
+      <template v-if="dialog.kind === 'settings'">
+        <label class="flex items-center gap-3"
+          ><input v-model="showPatientList" type="checkbox" />Show the patient
+          list on the dashboard</label
+        >
+        <p class="mt-4 text-muted">This preference applies for this visit.</p>
+      </template>
+      <template v-else-if="dialog.kind === 'account'">
+        <p class="font-bold">Dr. Jose Simmons</p>
+        <p class="mt-2 text-muted">General Practitioner</p>
+        <BaseButton
+          :disabled="status === 'loading'"
+          class="mt-6 rounded-pill bg-primary px-6 py-3 font-bold"
+          @click="refreshPatients"
+          >Refresh patient data</BaseButton
+        >
+      </template>
+      <template v-else-if="dialog.kind === 'profile'">
+        <dl class="dashboard__details">
+          <dt>Name</dt>
+          <dd>{{ jessica.name }}</dd>
+          <dt>Age</dt>
+          <dd>{{ jessica.age }}</dd>
+          <dt>Gender</dt>
+          <dd>{{ jessica.gender }}</dd>
+          <dt>Date of birth</dt>
+          <dd>{{ jessica.dateOfBirth }}</dd>
+          <dt>Phone</dt>
+          <dd>
+            <a :href="'tel:' + jessica.phoneNumber">{{
+              jessica.phoneNumber
+            }}</a>
+          </dd>
+          <dt>Emergency contact</dt>
+          <dd>
+            <a :href="'tel:' + jessica.emergencyContact">{{
+              jessica.emergencyContact
+            }}</a>
+          </dd>
+          <dt>Insurance</dt>
+          <dd>{{ jessica.insuranceType }}</dd>
+          <dt>History entries</dt>
+          <dd>{{ diagnosisHistory.length }}</dd>
+        </dl>
+      </template>
+      <template v-else-if="dialog.kind === 'summary'">
+        <p class="font-bold">{{ dialog.value.name }}</p>
+        <p class="mt-2">{{ dialog.value.gender }}, {{ dialog.value.age }}</p>
+        <p class="mt-4 text-muted">
+          {{
+            dialog.value.name === jessica.name
+              ? 'Jessica’s full record is displayed in the patient dashboard.'
+              : 'This dashboard provides detailed clinical information for Jessica Taylor.'
+          }}
+        </p>
+      </template>
+      <template v-else-if="dialog.kind === 'lab'">
+        <p class="font-bold">{{ dialog.value }}</p>
+        <p class="mt-4 text-muted">
+          The patient record lists this test. Its report file and results are
+          unavailable from the connected API.
+        </p>
+      </template>
+    </BaseDialog>
   </div>
 </template>
 
@@ -95,6 +242,15 @@ onMounted(() => store.fetchPatients())
   &__profile {
     order: 1;
   }
+  &__details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: ds.space(16);
+    dd {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+  }
   &__status {
     padding: ds.space(32);
     margin-top: ds.space(32);
@@ -116,6 +272,9 @@ onMounted(() => store.fetchPatients())
   @include ds.up(xl) {
     &__grid {
       grid-template-columns: minmax(0, 367fr) minmax(0, 766fr) minmax(0, 367fr);
+    }
+    &__grid--focused {
+      grid-template-columns: minmax(0, 766fr) minmax(0, 367fr);
     }
     &__patients {
       order: 0;

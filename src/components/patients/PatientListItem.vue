@@ -7,6 +7,7 @@ defineProps({
   patient: { type: Object, required: true },
   selected: { type: Boolean, default: false },
 })
+defineEmits(['inspect'])
 </script>
 <template>
   <li
@@ -23,7 +24,9 @@ defineProps({
       <p class="font-bold">{{ patient.name }}</p>
       <p class="text-muted">{{ patient.gender }}, {{ patient.age }}</p>
     </div>
-    <BaseButton :aria-label="'More options for ' + patient.name"
+    <BaseButton
+      :aria-label="'View summary for ' + patient.name"
+      @click="$emit('inspect')"
       ><BaseIcon name="more-horizontal"
     /></BaseButton>
   </li>

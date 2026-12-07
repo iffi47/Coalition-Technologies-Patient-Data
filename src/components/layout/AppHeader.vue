@@ -1,8 +1,12 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import BaseAvatar from '@/components/base/BaseAvatar.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { icons, clinicianPortrait } from '@/assets/artwork'
+
+defineProps({ activeView: { type: String, default: 'Patients' } })
+defineEmits(['settings', 'account'])
 
 const navigation = [
   { label: 'Overview', icon: 'overview' },
@@ -17,15 +21,20 @@ const navigation = [
   <header class="app-header">
     <img :src="icons.logo" alt="Tech.Care" class="app-header__logo" />
     <nav aria-label="Main navigation" class="app-header__nav">
-      <BaseButton
+      <RouterLink
         v-for="item in navigation"
         :key="item.label"
+        :to="{
+          path: '/',
+          query:
+            item.label === 'Patients' ? {} : { view: item.label.toLowerCase() },
+        }"
         class="app-header__link"
-        :class="{ 'app-header__link--active': item.label === 'Patients' }"
-        :aria-current="item.label === 'Patients' ? 'page' : undefined"
+        :class="{ 'app-header__link--active': item.label === activeView }"
+        :aria-current="item.label === activeView ? 'page' : undefined"
       >
         <BaseIcon :name="item.icon" />{{ item.label }}
-      </BaseButton>
+      </RouterLink>
     </nav>
     <div class="app-header__account">
       <BaseAvatar
@@ -39,10 +48,10 @@ const navigation = [
         <p class="text-muted">General Practitioner</p>
       </div>
       <div class="app-header__actions">
-        <BaseButton aria-label="Settings"
+        <BaseButton aria-label="Settings" @click="$emit('settings')"
           ><BaseIcon name="settings"
         /></BaseButton>
-        <BaseButton aria-label="More account options"
+        <BaseButton aria-label="More account options" @click="$emit('account')"
           ><BaseIcon name="more-vertical"
         /></BaseButton>
       </div>

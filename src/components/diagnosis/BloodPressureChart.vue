@@ -2,7 +2,11 @@
 import { ref, toRef } from 'vue'
 import { useChart } from '@/composables/useChart'
 import BaseIcon from '@/components/base/BaseIcon.vue'
-const props = defineProps({ series: { type: Object, required: true } })
+const props = defineProps({
+  series: { type: Object, required: true },
+  months: { type: Number, default: 6 },
+})
+defineEmits(['range'])
 const canvas = ref(null)
 useChart(canvas, toRef(props, 'series'))
 </script>
@@ -11,15 +15,30 @@ useChart(canvas, toRef(props, 'series'))
     <div class="pressure__plot">
       <div class="pressure__heading flex items-center justify-between">
         <h3>Blood Pressure</h3>
-        <span class="flex items-center gap-4"
-          >Last 6 months <BaseIcon name="chevron-down"
-        /></span>
+        <label class="pressure__range">
+          <span class="sr-only">Blood pressure date range</span>
+          <select
+            :value="months"
+            aria-label="Blood pressure date range"
+            @change="$emit('range', Number($event.target.value))"
+          >
+            <option :value="6">Last 6 months</option>
+            <option :value="12">Last 12 months</option>
+            <option :value="0">All history</option>
+          </select>
+        </label>
       </div>
       <div class="pressure__canvas">
         <canvas
           ref="canvas"
           role="img"
-          aria-label="Systolic and diastolic blood pressure over the last six months"
+          :aria-label="
+            months
+              ? 'Systolic and diastolic blood pressure over the last ' +
+                months +
+                ' months'
+              : 'Systolic and diastolic blood pressure over all recorded history'
+          "
           >Blood pressure history</canvas
         >
       </div>
@@ -86,6 +105,11 @@ useChart(canvas, toRef(props, 'series'))
     span {
       @include ds.type(small);
     }
+  }
+  &__range select {
+    padding: ds.space(4);
+    max-width: 100%;
+    @include ds.type(small);
   }
   &__canvas {
     height: ds.rem(218);

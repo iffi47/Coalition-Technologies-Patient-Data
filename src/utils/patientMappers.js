@@ -62,8 +62,8 @@ export function mapVitals(history) {
     levels: reading?.levels || 'Unavailable',
   }))
 }
-export function mapSeries(history) {
-  const entries = history.slice(0, 6).reverse()
+export function mapSeries(history, months = 6) {
+  const entries = history.slice(0, months || history.length).reverse()
   return {
     labels: entries.map((e) =>
       new Intl.DateTimeFormat('en-US', {

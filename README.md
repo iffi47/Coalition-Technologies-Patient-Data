@@ -42,7 +42,9 @@ Desktop layout targets the 1600 × 1195 XD artboard. The supplied PNG is a half-
 
 The dashboard preserves API readings and diagnoses. Numeric chart values and demographic details can therefore differ from the screenshot. The data layer sorts monthly records and selects the newest six, displayed in chronological order. Patient details are restricted to Jessica Taylor. Other patients appear as sidebar summaries.
 
-Search, settings, navigation, ellipsis and report icons are static, accessible controls matching the assessment. The API supplies report names without downloadable documents. Loading, failed requests with retry, and a missing Jessica record have explicit states.
+The navbar switches between the patient dashboard, a live overview, and availability views for Schedule, Message, and Transactions. URL query parameters preserve navigation through reloads and browser history. The patient list supports search and summary dialogs. The chart offers six-month, twelve-month, and complete-history ranges. Profile details, display preferences, account refresh, and lab information open accessible native dialogs. Display preferences last for the current visit.
+
+The connected API supplies patient records and lab names. Appointment, messaging, billing, and downloadable report data are unavailable. These views explain availability. Loading, failed requests with retry, and a missing Jessica record have explicit states.
 
 ## Submission ZIP
 

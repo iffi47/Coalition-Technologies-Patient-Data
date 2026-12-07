@@ -2,10 +2,13 @@
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 defineProps({ name: { type: String, required: true } })
+defineEmits(['open'])
 </script>
 <template>
   <li class="lab-result flex items-center justify-between">
-    <span>{{ name }}</span><BaseButton :aria-label="'Download ' + name"
+    <span>{{ name }}</span><BaseButton
+      :aria-label="'View lab result details for ' + name"
+      @click="$emit('open', name)"
       ><BaseIcon name="download"
     /></BaseButton>
   </li>

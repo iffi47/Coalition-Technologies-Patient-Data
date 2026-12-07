@@ -5,6 +5,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import { jessicaPortrait } from '@/assets/artwork'
 import InfoRow from './InfoRow.vue'
 defineProps({ patient: { type: Object, required: true } })
+defineEmits(['details'])
 </script>
 <template>
   <BaseCard class="profile" aria-labelledby="profile-name">
@@ -38,7 +39,9 @@ defineProps({ patient: { type: Object, required: true } })
         :value="patient.insuranceType"
       />
     </dl>
-    <BaseButton class="profile__button">Show All Information</BaseButton>
+    <BaseButton class="profile__button" @click="$emit('details')"
+      >Show All Information</BaseButton
+    >
   </BaseCard>
 </template>
 <style lang="scss" scoped>

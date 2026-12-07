@@ -2,12 +2,18 @@
 import BaseCard from '@/components/base/BaseCard.vue'
 import LabResultItem from './LabResultItem.vue'
 defineProps({ results: { type: Array, default: () => [] } })
+defineEmits(['open'])
 </script>
 <template>
   <BaseCard class="labs" aria-labelledby="labs-heading"
     ><h2 id="labs-heading">Lab Results</h2>
     <ul v-if="results.length" class="labs__list scroll-region">
-      <LabResultItem v-for="name in results" :key="name" :name="name" />
+      <LabResultItem
+        v-for="name in results"
+        :key="name"
+        :name="name"
+        @open="$emit('open', $event)"
+      />
     </ul>
     <p v-else class="mt-6 text-muted">No lab results available.</p></BaseCard
   >

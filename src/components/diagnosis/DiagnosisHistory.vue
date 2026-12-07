@@ -4,14 +4,19 @@ import BloodPressureChart from './BloodPressureChart.vue'
 import VitalCard from './VitalCard.vue'
 defineProps({
   chartSeries: { type: Object, required: true },
+  months: { type: Number, default: 6 },
   vitals: { type: Array, default: () => [] },
 })
+defineEmits(['range'])
 </script>
 <template>
   <BaseCard class="diagnosis" aria-labelledby="history-heading"
     ><h2 id="history-heading">Diagnosis History</h2>
     <template v-if="chartSeries.labels.length"
-      ><BloodPressureChart :series="chartSeries" />
+      ><BloodPressureChart
+        :series="chartSeries"
+        :months="months"
+        @range="$emit('range', $event)" />
       <div class="diagnosis__vitals">
         <VitalCard
           v-for="vital in vitals"

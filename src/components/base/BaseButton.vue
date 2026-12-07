@@ -1,8 +1,16 @@
 <script setup>
-defineProps({ interactive: { type: Boolean, default: false } })
+defineProps({
+  interactive: { type: Boolean, default: true },
+  disabled: { type: Boolean, default: false },
+})
+defineEmits(['click'])
 </script>
 <template>
-  <button type="button" :aria-disabled="interactive ? undefined : true">
+  <button
+    type="button"
+    :disabled="disabled || !interactive"
+    @click="$emit('click', $event)"
+  >
     <slot />
   </button>
 </template>

@@ -11,7 +11,7 @@ body {
 button {
   font: inherit;
 }
-button:not([aria-disabled='true']) {
+button:not(:disabled) {
   cursor: pointer;
 }
 .scroll-region {
